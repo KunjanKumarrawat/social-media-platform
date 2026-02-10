@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}@{{ profile_user.username }} · Mini Social{% endblock %}
+
+{% block content %}
+<section class="layout">
+    <div class="feed-column">
+        <section class="card profile-header">
+            <div>
+                <h1>@{{ profile_user.username }}</h1>
+                {% if profile_user.profile.bio %}
+                    <p class="muted">{{ profile_user.profile.bio }}</p>
+                {% endif %}
+            </div>
+            <div class="profile-actions">
+                {% if not is_own_profile %}
+                    <form method="post" action="{% url 'social:follow_toggle' profile_user.username %}">
+                        {% csrf_token %}
+                        {% if is_following %}
+                            <button type="submit" class="btn btn-ghost">Unfollow</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-primary">Follow</button>
+                        {% endif %}
+                    </form>
+                {% else %}
+                    <span class="badge">This is you</span>
+                {% endif %}
+            </div>
+        </section>
+
+        {% for post in posts %}
+            <article class="card post" data-post-id="{{ post.id }}">
+                <header class="post-header">
+                    <span class="author">@{{ post.author.username }}</span>
+                    <span class="timestamp">{{ post.created_at|date:"M j, H:i" }}</span>
+                </header>
+                <p class="post-content">{{ post.content|linebreaksbr }}</p>
+                <footer class="post-footer">
+                    <button
+                        class="btn-icon like-button {% if post.id in liked_post_ids %}liked{% endif %}"
+                        data-like-url="{% url 'social:like_toggle' post.id %}"
+                    >
+                        <span class="heart">♥</span>
+                        <span class="like-count">{{ post.likes_count }}</span>
+                    </button>
+                </footer>
+                <section class="comments">
+                    <h4>Comments</h4>
+                    {% for comment in post.comments.all %}
+                        <div class="comment">
+                            <span class="author">@{{ comment.author.username }}</span>
+                            <span class="comment-body">{{ comment.content }}</span>
+                            <span class="timestamp">{{ comment.created_at|date:"M j, H:i" }}</span>
+                        </div>
+                    {% empty %}
+                        <p class="muted">No comments yet.</p>
+                    {% endfor %}
+                    <form method="post" action="{% url 'social:add_comment' post.id %}" class="comment-form">
+                        {% csrf_token %}
+                        <input type="text" name="content" placeholder="Write a comment..." required>
+                        <button type="submit" class="btn btn-ghost">Reply</button>
+                    </form>
+                </section>
+            </article>
+        {% empty %}
+            <p class="muted">No posts yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+

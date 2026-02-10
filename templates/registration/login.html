@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Login · Mini Social{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Login</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field">
+            <label for="id_username">Username</label>
+            {{ form.username }}
+        </div>
+        <div class="field">
+            <label for="id_password">Password</label>
+            {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary">Login</button>
+    </form>
+    <p class="muted">Don't have an account?
+        <a href="{% url 'signup' %}">Sign up</a>
+    </p>
+</section>
+{% endblock %}
+

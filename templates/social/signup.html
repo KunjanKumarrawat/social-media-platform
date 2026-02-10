@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Sign up · Mini Social{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <h1>Create your account</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="field">
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" required>
+        </div>
+        <div class="field">
+            <label for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" required>
+        </div>
+        <div class="field">
+            <label for="id_password2">Confirm password</label>
+            <input type="password" name="password2" id="id_password2" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Sign up</button>
+    </form>
+    <p class="muted">Already have an account?
+        <a href="{% url 'login' %}">Log in</a>
+    </p>
+</section>
+{% endblock %}
+
